@@ -2,8 +2,8 @@ package com.henryjeremiah.car;
 
 public enum Brand {
     TOYOTA,
-    BMW,
+    TESLA,
     AUDI,
     MERCEDES,
-    KIA
+
 }

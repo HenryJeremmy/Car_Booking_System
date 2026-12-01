@@ -1,5 +1,7 @@
 package com.henryjeremiah.booking;
 
 public enum BookingStatus {
-    ACTIVE
+    ACTIVE,
+    CANCELLED,
+    COMPLETED
 }
