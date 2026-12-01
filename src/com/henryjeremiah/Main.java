@@ -1,111 +1,77 @@
 package com.henryjeremiah;
 
-import com.henryjeremiah.booking.BookingStatus;
-import com.henryjeremiah.booking.BookingStatus;
 import com.henryjeremiah.booking.CarBooking;
-import com.henryjeremiah.booking.CarBookingDao;
-import com.henryjeremiah.car.Car;
-import com.henryjeremiah.car.CarDao;
-import com.henryjeremiah.user.User;
-import com.henryjeremiah.user.UserDao;
+import com.henryjeremiah.booking.CarBookingService;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.UUID;
-
 import java.util.UUID;
 
 public class Main {
-        public static void main(String[] args) {
-            System.out.println("Car Booking System");
+    public static void main(String[] args) {
+        CarBookingService carBookingService = new CarBookingService();
 
-            UserDao userDao = new UserDao();
-            CarDao carDao = new CarDao();
-            CarBookingDao carBookingDao = new CarBookingDao();
+        UUID john = UUID.fromString("8ca51d2b-aaaf-4bf2-834a-e02964e10fc3");
+        UUID audi = UUID.fromString("70c90c9e-d7e4-4013-9b04-17577e45aa76"); // £15.0 per day
+        UUID kia  = UUID.fromString("3fff398b-8506-4c0c-ad9c-f15f3222b037"); // £18.0 per day
 
-            User user = userDao.getUsers()[0];
-            Car car = carDao.getCars()[0];
+        LocalDate tomorrow = LocalDate.now().plusDays(1);
+        LocalDate in3Days  = LocalDate.now().plusDays(3);
 
-            // TEST 1: save one booking
-//
+        // TEST 1: a valid booking works, and the price = price per day × days
+        System.out.println("--- TEST 1: valid booking ---");
+        CarBooking booking = carBookingService.bookCar(john, audi, tomorrow, in3Days);
+        System.out.println(booking);
+        System.out.println("Price: " + booking.getPrice() + " (expected 30.0 = 15.0 × 2 days)");
 
-            // TEST 2: fill the remaining 3 slots
-//            System.out.println("\n--- TEST 2: fill all 4 slots ---");
-//            carBookingDao.saveBooking(createBooking(user, car));
-//            carBookingDao.saveBooking(createBooking(user, car));
-//            carBookingDao.saveBooking(createBooking(user, car));
-//            printBookings(carBookingDao);
-
-            // TEST 3: a 5th save should throw
-//            System.out.println("\n--- TEST 3: save when full ---");
-//            try {
-//                carBookingDao.saveBooking(createBooking(user, car));
-//                System.out.println("FAIL: expected an exception, but the save succeeded");
-//            } catch (IllegalStateException e) {
-//                System.out.println("PASS: " + e.getMessage());
-//            }
-
-            // TEST 4
-            System.out.println("\n--- TEST 4: delete ---");
-
-            // Save two bookings, keeping a reference to the first so we know its id
-            CarBooking first = createBooking(user, car);
-            carBookingDao.saveBooking(first);
-            carBookingDao.saveBooking(createBooking(user, car));
-            System.out.println("After saving two bookings:");
-            printBookings(carBookingDao);
-
-            // Delete the first booking: expect true, and slot 0 becomes null
-            boolean deleted = carBookingDao.deleteBooking(first.getBookingId());
-            System.out.println("\nDeleted first: " + deleted);
-            printBookings(carBookingDao);
-
-            // Delete the same id again: expect false, it's already gone
-            boolean deletedAgain = carBookingDao.deleteBooking(first.getBookingId());
-            System.out.println("\nDeleted again: " + deletedAgain);
-
-            // Save a new booking: expect it to reuse slot 0
-            CarBooking third = createBooking(user, car);
-            carBookingDao.saveBooking(third);
-            System.out.println("\nAfter saving a new booking:");
-            printBookings(carBookingDao);
-
-            // Simple pass/fail checks
-            System.out.println("\n--- RESULTS ---");
-            System.out.println(deleted ? "PASS: first delete returned true" : "FAIL: first delete returned false");
-            System.out.println(!deletedAgain ? "PASS: second delete returned false" : "FAIL: second delete returned true");
-            System.out.println(carBookingDao.getBookings()[0] == third
-                    ? "PASS: new booking reused slot 0"
-                    : "FAIL: new booking did not go into slot 0");
+        // TEST 2: booking the same car again is rejected (the rule that catches everyone)
+        System.out.println("\n--- TEST 2: car already booked ---");
+        try {
+            carBookingService.bookCar(john, audi, tomorrow, in3Days);
+            System.out.println("FAIL: double booking was allowed");
+        } catch (IllegalArgumentException e) {
+            System.out.println("PASS: " + e.getMessage());
         }
 
-    // Builds a test booking with a new random id each time
-    private static CarBooking createBooking(User user, Car car) {
-        return new CarBooking(
-                UUID.randomUUID(),
-                user,
-                car,
-                BookingStatus.ACTIVE,
-                new BigDecimal("30.0"),
-                LocalDate.of(2026, 12, 1),
-                LocalDate.of(2026, 12, 3),
-                LocalDateTime.now()
-        );
-    }
+        // TEST 3: a different car can still be booked
+        System.out.println("\n--- TEST 3: different car ---");
+        CarBooking kiaBooking = carBookingService.bookCar(john, kia, tomorrow, in3Days);
+        System.out.println("PASS: booked " + kiaBooking.getCar().getBrand()
+                + " for " + kiaBooking.getPrice() + " (expected 36.0)");
 
-    // Prints every slot, including empty ones, so you can see the array
-    private static void printBookings(CarBookingDao carBookingDao) {
-        CarBooking[] bookings = carBookingDao.getBookings();
-        for (int i = 0; i < bookings.length; i++) {
-            System.out.println("slot " + i + ": " + bookings[i]);
+        // TEST 4: a start date in the past is rejected
+        System.out.println("\n--- TEST 4: start date in the past ---");
+        try {
+            carBookingService.bookCar(john, kia, LocalDate.now().minusDays(1), in3Days);
+            System.out.println("FAIL: past date was allowed");
+        } catch (IllegalArgumentException e) {
+            System.out.println("PASS: " + e.getMessage());
         }
 
-
+        // TEST 5: end date before start date is rejected
+        System.out.println("\n--- TEST 5: end before start ---");
+        try {
+            carBookingService.bookCar(john, kia, in3Days, tomorrow);
+            System.out.println("FAIL: end before start was allowed");
+        } catch (IllegalArgumentException e) {
+            System.out.println("PASS: " + e.getMessage());
         }
 
-    public class UserService {
+        // TEST 6: an unknown user is rejected
+        System.out.println("\n--- TEST 6: unknown user ---");
+        try {
+            carBookingService.bookCar(UUID.randomUUID(), audi, tomorrow, in3Days);
+            System.out.println("FAIL: unknown user was allowed");
+        } catch (IllegalArgumentException e) {
+            System.out.println("PASS: " + e.getMessage());
+        }
 
-
+        // TEST 7: an unknown car is rejected
+        System.out.println("\n--- TEST 7: unknown car ---");
+        try {
+            carBookingService.bookCar(john, UUID.randomUUID(), tomorrow, in3Days);
+            System.out.println("FAIL: unknown car was allowed");
+        } catch (IllegalArgumentException e) {
+            System.out.println("PASS: " + e.getMessage());
+        }
     }
 }

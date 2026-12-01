@@ -4,20 +4,20 @@ package com.henryjeremiah.user;
 import java.util.UUID;
 
 public class UserService {
-private final UserDao userDao = new UserDao();
+    private final UserDao userDao = new UserDao();
 
-    public User[] getUsers(){
+    public User[] getUsers() {
 
         return userDao.getUsers();
     }
 
-    public User getUserById(UUID userId){
-        for (User user : userDao.getUsers()){
-            if (user.getUserID().equals(userId)){
+    public User getUserById(UUID userId) {
+        for (User user : userDao.getUsers()) {
+            if (user.getUserID().equals(userId)) {
                 return user;
             }
         }
-        throw  new IllegalArgumentException("user with id" + userId +" not Found.");
+        throw new IllegalArgumentException("user with id: " + userId + " not Found.");
     }
 
 }
