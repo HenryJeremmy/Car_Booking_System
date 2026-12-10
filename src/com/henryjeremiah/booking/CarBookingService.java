@@ -28,27 +28,54 @@ public class CarBookingService {
             throw new IllegalArgumentException("End date must be after start date");
         }
 
-        CarBooking[] bookings = carBookingDao.getBookings();
-        for (CarBooking booking : bookings) {
-            if (booking != null && booking.getCar().getCarId().equals(carId)
-                    && booking.getStatus() == BookingStatus.ACTIVE){
-
-                throw new IllegalArgumentException("Car " + carId + " is already booked.");
-            }
+        // reject the booking if the car is already booked
+        if (isCarBooked(carId)) {
+            throw new IllegalArgumentException("Car " + carId + " is already booked.");
         }
 
         long numberOfDays = ChronoUnit.DAYS.between(startDate, endDate);
         BigDecimal totalPrice = car.getRentalPricePerDay().multiply(BigDecimal.valueOf(numberOfDays));
 
-        CarBooking carBooking = new CarBooking(UUID.randomUUID(), user, car, BookingStatus.ACTIVE,
-                totalPrice, startDate, endDate, LocalDateTime.now());
+        CarBooking carBooking = new CarBooking(UUID.randomUUID(), user, car, BookingStatus.ACTIVE, totalPrice, startDate, endDate, LocalDateTime.now());
 
         carBookingDao.saveBooking(carBooking);
 
         return carBooking;
 
+    }
 
+    // view all bookings
+    public CarBooking[] getAllBookings() {
+        return carBookingDao.getBookings();
+    }
 
+    // view all user booked cars
+    public CarBooking[] getUserBookings(UUID userId) {
+        int count = 0;
+        for (CarBooking booking : getAllBookings()) {
+            if (booking != null && booking.getUser().getUserID().equals(userId)) {
+                count++;
+            }
+        }
+        CarBooking[] userBookings = new CarBooking[count];
+        int index = 0;
+        for (CarBooking booking : getAllBookings()) {
+            if (booking != null && booking.getUser().getUserID().equals(userId)) {
+                userBookings[index] = booking;
+                index++;
 
+            }
+        }
+        return userBookings;
+    }
+
+    // A car is booked if it has an ACTIVE booking
+    private boolean isCarBooked(UUID carId) {
+        for (CarBooking booking : getAllBookings()) {
+            if (booking != null && booking.getCar().getCarId().equals(carId) && booking.getStatus() == BookingStatus.ACTIVE) {
+                return true;
+            }
+        }
+        return false;
     }
 }
