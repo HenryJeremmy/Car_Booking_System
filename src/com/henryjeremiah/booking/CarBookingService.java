@@ -78,4 +78,44 @@ public class CarBookingService {
         }
         return false;
     }
+    // view available cars
+    public Car[] getAvailableCars(){
+        int count = 0;
+        for (Car car : carService.getCars()){
+            if (!isCarBooked(car.getCarId())){
+                count++;
+            }
+        }
+
+        Car[] availableCars = new Car[count];
+        int index = 0;
+        for (Car car : carService.getCars()){
+            if (!isCarBooked(car.getCarId())){
+                availableCars[index] = car;
+                index++;
+            }
+        }
+        return availableCars;
+    }
+
+    public Car[] getAvailableElectricCars(){
+        int count = 0;
+        for (Car car : getAvailableCars()){
+            if (car.isElectric()){
+                count++;
+            }
+        }
+
+        Car[] availableElectricCars = new Car[count];
+        int index = 0;
+        for (Car car : getAvailableCars()){
+            if (car.isElectric()){
+                availableElectricCars[index] = car;
+                index++;
+            }
+        }
+        return availableElectricCars;
+    }
+
+
 }
