@@ -78,19 +78,20 @@ public class CarBookingService {
         }
         return false;
     }
+
     // view available cars
-    public Car[] getAvailableCars(){
+    public Car[] getAvailableCars() {
         int count = 0;
-        for (Car car : carService.getCars()){
-            if (!isCarBooked(car.getCarId())){
+        for (Car car : carService.getCars()) {
+            if (!isCarBooked(car.getCarId())) {
                 count++;
             }
         }
 
         Car[] availableCars = new Car[count];
         int index = 0;
-        for (Car car : carService.getCars()){
-            if (!isCarBooked(car.getCarId())){
+        for (Car car : carService.getCars()) {
+            if (!isCarBooked(car.getCarId())) {
                 availableCars[index] = car;
                 index++;
             }
@@ -98,23 +99,31 @@ public class CarBookingService {
         return availableCars;
     }
 
-    public Car[] getAvailableElectricCars(){
+    public Car[] getAvailableElectricCars() {
         int count = 0;
-        for (Car car : getAvailableCars()){
-            if (car.isElectric()){
+        for (Car car : getAvailableCars()) {
+            if (car.isElectric()) {
                 count++;
             }
         }
 
         Car[] availableElectricCars = new Car[count];
         int index = 0;
-        for (Car car : getAvailableCars()){
-            if (car.isElectric()){
+        for (Car car : getAvailableCars()) {
+            if (car.isElectric()) {
                 availableElectricCars[index] = car;
                 index++;
             }
         }
         return availableElectricCars;
+    }
+
+    public void deleteBooking(UUID bookingId) {
+        boolean deleted = carBookingDao.deleteBooking(bookingId);
+        if (!deleted) {
+            throw new IllegalArgumentException("Booking with id: " + bookingId + " not found");
+        }
+
     }
 
 
