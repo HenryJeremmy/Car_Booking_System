@@ -13,7 +13,7 @@ public class UserService {
 
     public User getUserById(UUID userId) {
         for (User user : userDao.getUsers()) {
-            if (user.getUserID().equals(userId)) {
+            if (user.getUserId().equals(userId)) {
                 return user;
             }
         }

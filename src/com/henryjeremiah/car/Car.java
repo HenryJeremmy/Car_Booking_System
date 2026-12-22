@@ -8,7 +8,7 @@ public class Car {
     private UUID carId;
     private BigDecimal rentalPricePerDay;
     private Brand brand;
-    private  String regNumber;
+    private String regNumber;
     private boolean isElectric;
 
     public Car(UUID carId, BigDecimal rentalPricePerDay, Brand brand, String regNumber, boolean isElectric) {

@@ -12,12 +12,12 @@ public class User {
         this.name = name;
     }
 
-    public UUID getUserID() {
+    public UUID getUserId() {
         return userId;
     }
 
-    public void setUserID(UUID userID) {
-        this.userId = userID;
+    public void setUserID(UUID userId) {
+        this.userId = userId;
     }
 
     public String getName() {

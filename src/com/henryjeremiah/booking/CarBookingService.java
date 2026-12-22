@@ -53,14 +53,14 @@ public class CarBookingService {
     public CarBooking[] getUserBookings(UUID userId) {
         int count = 0;
         for (CarBooking booking : getAllBookings()) {
-            if (booking != null && booking.getUser().getUserID().equals(userId)) {
+            if (booking != null && booking.getUser().getUserId().equals(userId)) {
                 count++;
             }
         }
         CarBooking[] userBookings = new CarBooking[count];
         int index = 0;
         for (CarBooking booking : getAllBookings()) {
-            if (booking != null && booking.getUser().getUserID().equals(userId)) {
+            if (booking != null && booking.getUser().getUserId().equals(userId)) {
                 userBookings[index] = booking;
                 index++;
 

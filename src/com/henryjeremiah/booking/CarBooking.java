@@ -13,7 +13,7 @@ public class CarBooking {
     private User user;
     private Car car;
     private BookingStatus status;
-    private BigDecimal price ;
+    private BigDecimal price;
     private LocalDate startDate;
     private LocalDate endDate;
     private LocalDateTime bookedAt;

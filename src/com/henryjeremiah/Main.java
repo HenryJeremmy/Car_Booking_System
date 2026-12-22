@@ -7,6 +7,7 @@ import com.henryjeremiah.user.User;
 import com.henryjeremiah.user.UserService;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 import java.util.UUID;
 
@@ -21,14 +22,41 @@ public class Main {
         while (running) {
             printMenu();
             String choice = scanner.nextLine();
-
             switch (choice) {
-                case "1" -> System.out.println("TODO: Book a Car");
-                case "2" ->
-                {
-                    for (CarBooking booking : carBookingService.getAllBookings() ){
-                        if (booking != null){
-                            System.out.println(booking);
+                case "1" -> {
+                    try {
+                        for (User user : userService.getUsers()) {
+                            System.out.println(user);
+                        }
+                        System.out.print("Enter user id: ");
+                        UUID userId = UUID.fromString(scanner.nextLine());
+
+                        for (Car car : carBookingService.getAvailableCars()) {
+                            System.out.println(car);
+                        }
+                        System.out.print("Enter car id: ");
+                        UUID carId = UUID.fromString(scanner.nextLine());
+
+                        System.out.print("Enter start date (yyyy-MM-dd): ");
+                        LocalDate startDate = LocalDate.parse(scanner.nextLine());
+
+                        System.out.print("Enter end date (yyyy-MM-dd): ");
+                        LocalDate endDate = LocalDate.parse(scanner.nextLine());
+
+                        CarBooking booking = carBookingService.bookCar(userId, carId, startDate, endDate);
+                        System.out.println("Booked! Booking id: " + booking.getBookingId() + ", total price: "
+                                + booking.getPrice());
+
+
+                    } catch (IllegalArgumentException | DateTimeParseException | IllegalStateException e) {
+                        System.out.println(e.getMessage());
+                    }
+                }
+
+                case "2" -> {
+                    for (CarBooking booking : carBookingService.getAllBookings()) {
+                        if (booking != null) {
+                            System.out.println(" View All Bookings");
                         }
                     }
                     System.out.print("Enter booking id: ");
@@ -38,14 +66,13 @@ public class Main {
                         carBookingService.deleteBooking(bookingId);
 
                         System.out.println("Booking " + bookingId + " deleted");
-                    }catch (IllegalArgumentException e){
+                    } catch (IllegalArgumentException e) {
                         System.out.println(e.getMessage());
                     }
                 }
-                case "3" ->
-                {
+                case "3" -> {
                     // 1. show the users so the admin can copy an id
-                    for (User user : userService.getUsers()){
+                    for (User user : userService.getUsers()) {
                         System.out.println(user);
                     }
                     // 2–4. ask, read, convert
@@ -55,13 +82,13 @@ public class Main {
 
                         // 5. get and print that user's bookings
                         CarBooking[] userBookings = carBookingService.getUserBookings(userId);
-                        if (userBookings.length == 0){
+                        if (userBookings.length == 0) {
                             System.out.println("No bookings for this user");
                         }
-                        for (CarBooking booking : userBookings){
+                        for (CarBooking booking : userBookings) {
                             System.out.println(booking);
                         }
-                    }catch (IllegalArgumentException e){
+                    } catch (IllegalArgumentException e) {
                         System.out.println(e.getMessage());
                     }
                 }
@@ -74,7 +101,7 @@ public class Main {
                             count++;
                         }
                     }
-                    if (count == 0){
+                    if (count == 0) {
                         System.out.println("No bookings found");
                     }
                 }

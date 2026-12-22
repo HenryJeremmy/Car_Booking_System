@@ -1,7 +1,5 @@
 package com.henryjeremiah.booking;
 
-import com.henryjeremiah.user.User;
-
 import java.util.UUID;
 
 public class CarBookingDao {
