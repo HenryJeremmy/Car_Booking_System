@@ -1,7 +1,9 @@
 package com.henryjeremiah;
 
+import com.henryjeremiah.booking.CarBooking;
 import com.henryjeremiah.booking.CarBookingService;
 import com.henryjeremiah.car.Car;
+import com.henryjeremiah.user.User;
 import com.henryjeremiah.user.UserService;
 
 import java.time.LocalDate;
@@ -23,11 +25,60 @@ public class Main {
             switch (choice) {
                 case "1" -> System.out.println("TODO: Book a Car");
                 case "2" -> System.out.println("TODO: Delete Booking");
-                case "3" -> System.out.println("TODO: View All User Booked Cars");
-                case "4" -> System.out.println("TODO: View All Bookings");
-                case "5" -> System.out.println("TODO: View Available Cars");
-                case "6" -> System.out.println("TODO: View Available Electric Cars");
-                case "7" -> System.out.println("TODO: View All Users");
+                case "3" ->
+                {
+                    // 1. show the users so the admin can copy an id
+                    for (User user : userService.getUsers()){
+                        System.out.println(user);
+                    }
+                    // 2–4. ask, read, convert
+                    System.out.print("Enter user id: ");
+                    try {
+                        UUID userId = UUID.fromString(scanner.nextLine());
+
+                        // 5. get and print that user's bookings
+                        CarBooking[] userBookings = carBookingService.getUserBookings(userId);
+                        if (userBookings.length == 0){
+                            System.out.println("No bookings for this user");
+                        }
+                        for (CarBooking booking : userBookings){
+                            System.out.println(booking);
+                        }
+                    }catch (IllegalArgumentException e){
+                        System.out.println(e.getMessage());
+                    }
+                }
+                case "4" -> {
+                    int count = 0;
+                    for (CarBooking booking : carBookingService.getAllBookings()) {
+                        if (booking != null) {
+
+                            System.out.println(" View All Bookings");
+                            count++;
+                        }
+                    }
+                    if (count == 0){
+                        System.out.println("No bookings found");
+                    }
+                }
+                case "5" -> {
+                    for (Car car : carBookingService.getAvailableCars()) {
+
+                        System.out.println(car);
+                    }
+                }
+                case "6" -> {
+                    for (Car car : carBookingService.getAvailableElectricCars()) {
+
+                        System.out.println(car);
+                    }
+                }
+                case "7" -> {
+                    for (User user : userService.getUsers()) {
+
+                        System.out.println(user);
+                    }
+                }
                 case "8" -> {
                     System.out.println("Goodbye!");
                     running = false;
