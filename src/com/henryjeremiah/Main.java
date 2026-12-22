@@ -24,7 +24,24 @@ public class Main {
 
             switch (choice) {
                 case "1" -> System.out.println("TODO: Book a Car");
-                case "2" -> System.out.println("TODO: Delete Booking");
+                case "2" ->
+                {
+                    for (CarBooking booking : carBookingService.getAllBookings() ){
+                        if (booking != null){
+                            System.out.println(booking);
+                        }
+                    }
+                    System.out.print("Enter booking id: ");
+                    try {
+                        UUID bookingId = UUID.fromString(scanner.nextLine());
+
+                        carBookingService.deleteBooking(bookingId);
+
+                        System.out.println("Booking " + bookingId + " deleted");
+                    }catch (IllegalArgumentException e){
+                        System.out.println(e.getMessage());
+                    }
+                }
                 case "3" ->
                 {
                     // 1. show the users so the admin can copy an id
